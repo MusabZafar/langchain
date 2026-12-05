@@ -15,3 +15,7 @@ openai
 groq
 arxiv
 wikipedia
+SQLAlchemy
+transformers
+tiktoken
+pypdf

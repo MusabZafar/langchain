@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "arxiv>=4.1.0",
     "groq>=1.7.0",
     "ipykernel>=7.4.0",
     "langchain>=1.5.2",
@@ -22,7 +23,12 @@ dependencies = [
     "langsmith>=0.16.0",
     "mcp>=1.30.0",
     "openai>=3.57.0",
+    "pypdf>=7.2.0",
     "python-dotenv>=1.2.4",
+    "sqlalchemy>=2.1.9",
+    "tiktoken>=0.14.0",
+    "transformers>=5.24.1",
+    "wikipedia>=1.4.0",
 ]
 
 [project.scripts]
