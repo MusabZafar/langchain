@@ -48,3 +48,7 @@ numexpr
 python-dotenv
 ipykernel
 validators==0.28.1
+
+# huging face
+langchain-huggingface
+huggingface_hub
