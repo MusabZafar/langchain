@@ -16,6 +16,7 @@ langchain-groq
 langchain-google-genai
 huggingface_hub
 langchain-huggingface
+huggingface_hub
 transformers
 sentence-transformers
 tiktoken
