@@ -1,21 +1,50 @@
+# Core LangChain & LangGraph
 langchain
-langchain_community
-langchain-openai
-langchain-groq
-python-dotenv
-langchain-google-genai
-langchain-google-genai
-langchain_tavily
+langchain-community
+langchain-text-splitters
+langgraph
 langgraph-cli[inmem]
+langsmith
 langchain-mcp-adapters
 mcp
-langgraph
-langsmith
+
+# LLM Providers & Models
 openai
+langchain-openai
 groq
+langchain-groq
+langchain-google-genai
+huggingface_hub
+langchain-huggingface
+transformers
+sentence-transformers
+tiktoken
+
+# Vector Databases
+chromadb
+langchain-chroma
+faiss-cpu
+
+# Document Loaders & Web Scraping
+pypdf
+pymupdf
+unstructured
+bs4
+youtube_transcript_api
+pytube
 arxiv
 wikipedia
+duckduckgo_search==5.3.1b1
+langchain-tavily
+
+# Databases & Data Processing
 SQLAlchemy
-transformers
-tiktoken
-pypdf
+mysql-connector-python
+duckdb
+pandas
+numexpr
+
+# Utilities & Environment
+python-dotenv
+ipykernel
+validators==0.28.1
