@@ -1,61 +1,41 @@
 import streamlit as st
-from langchain_groq import ChatGroq
+from langchain.agents import create_agent
+from langchain_community.tools import (
+    ArxivQueryRun,
+    DuckDuckGoSearchRun,
+    WikipediaQueryRun,
+)
 from langchain_community.utilities import ArxivAPIWrapper, WikipediaAPIWrapper
-from langchain_community.tools import ArxivQueryRun, WikipediaQueryRun, DuckDuckGoSearchRun
-from langchain_classic.agents import initialize_agent, AgentType
-from langchain_community.callbacks.streamlit import StreamlitCallbackHandler
-import os
-from dotenv import load_dotenv
+from langchain_groq import ChatGroq
 
-load_dotenv()
+from langchain_app import GROQ_MODEL
 
-## Arxiv and Wikipedia Tools
-arxiv_wrapper = ArxivAPIWrapper(top_k_results=1, doc_content_chars_max=200)
-arxiv = ArxivQueryRun(api_wrapper=arxiv_wrapper)
-
-api_wrapper = WikipediaAPIWrapper(top_k_results=1, doc_content_chars_max=200)
-wiki = WikipediaQueryRun(api_wrapper=api_wrapper)
-
-search = DuckDuckGoSearchRun(name="Search")
-
-st.title("🔎 LangChain - Chat with search")
-"""
-In this example, we're using `StreamlitCallbackHandler` to display the thoughts and actions of an agent in an interactive Streamlit app.
-Try more LangChain 🤝 Streamlit Agent examples at [://github.com](https://://github.com).
-"""
-
-## Sidebar for settings
-st.sidebar.title("Settings")
-api_key = st.sidebar.text_input("Enter your Groq API Key:", type="password")
-
-if "messages" not in st.session_state:
-    st.session_state["messages"] = [
-        {"role": "assistant", "content": "Hi, I'm a chatbot who can search the web. How can I help you?"}
-    ]
-
-for msg in st.session_state.messages:
+st.title("Chat with search")
+st.caption(f"Questions can go to Groq ({GROQ_MODEL}), DuckDuckGo, arXiv and Wikipedia.")
+api_key = st.sidebar.text_input("Groq API key", type="password")
+if st.sidebar.button("Clear conversation"):
+    st.session_state.pop("messages", None)
+messages = st.session_state.setdefault("messages", [])
+for msg in messages:
     st.chat_message(msg["role"]).write(msg["content"])
-
-if prompt := st.chat_input(placeholder="What is machine learning?"):
-    if not api_key:
-        st.info("Please enter your Groq API Key in the sidebar to continue.")
+if question := st.chat_input("What would you like to research?"):
+    if not api_key.strip():
+        st.info("Enter your Groq API key.")
         st.stop()
-
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    st.chat_message("user").write(prompt)
-
-    llm = ChatGroq(groq_api_key=api_key, model_name="openai/gpt-oss-20b", streaming=True)
-    tools = [search, arxiv, wiki]
-
-    search_agent = initialize_agent(
-        tools,
-        llm,
-        agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
-        handle_parsing_errors=True
-    )
-
-    with st.chat_message("assistant"):
-        st_cb = StreamlitCallbackHandler(st.container(), expand_new_thoughts=False)
-        response = search_agent.run(st.session_state.messages, callbacks=[st_cb])
-        st.session_state.messages.append({"role": "assistant", "content": response})
-        st.write(response)
+    st.chat_message("user").write(question)
+    tools = [
+        DuckDuckGoSearchRun(),
+        ArxivQueryRun(api_wrapper=ArxivAPIWrapper(top_k_results=1, doc_content_chars_max=1000)),
+        WikipediaQueryRun(
+            api_wrapper=WikipediaAPIWrapper(top_k_results=1, doc_content_chars_max=1000)
+        ),
+    ]
+    agent = create_agent(ChatGroq(api_key=api_key, model=GROQ_MODEL), tools)
+    turn = {"role": "user", "content": question}
+    try:
+        result = agent.invoke({"messages": messages[-10:] + [turn]}, {"recursion_limit": 12})
+        reply = result["messages"][-1].content
+        messages.extend([turn, {"role": "assistant", "content": reply}])
+        st.chat_message("assistant").write(reply)
+    except Exception:
+        st.error("Search failed. Check service availability and model access.")
