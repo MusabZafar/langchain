@@ -1,44 +1,53 @@
-from fastapi import FastAPI
-from langchain_core.prompts import ChatPromptTemplate
+"""Local translation API. The provider client is created only on a request."""
+
+from fastapi import FastAPI, HTTPException
 from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda
 from langchain_groq import ChatGroq
-import os
 from langserve import add_routes
-from dotenv import load_dotenv
-load_dotenv()
+from pydantic import BaseModel, Field
 
-groq_api_key=os.getenv("GROQ_API_KEY")
-model = ChatGroq(
-    model="allam-2-7b",
-    groq_api_key=groq_api_key,
-    temperature=0  # Sets the model to be deterministic
-)
+from langchain_app import GROQ_MODEL, required
 
-# Create prompt template
-system_template = "Translate the following into {language}:"
-prompt_template = ChatPromptTemplate.from_messages([
-    ('system', system_template),
-    ('user', '{text}')
-])
+app = FastAPI(title="LangChain translation service")
 
-parser=StrOutputParser()
 
-## Create chain
-chain=prompt_template|model|parser
+class Translation(BaseModel):
+    language: str = Field(min_length=1, max_length=60)
+    text: str = Field(min_length=1, max_length=12000)
 
-app=FastAPI(title="Langchain Server",
-            version="1.0",
-            description="A simple API server using Langchain runnable interfaces")
 
-## Adding chain routes
+def build_chain():
+    prompt = ChatPromptTemplate.from_messages(
+        [("system", "Translate the following into {language}."), ("user", "{text}")]
+    )
+    return (
+        prompt
+        | ChatGroq(model=GROQ_MODEL, api_key=required("GROQ_API_KEY"), temperature=0)
+        | StrOutputParser()
+    )
+
+
+async def translate(data) -> str:
+    try:
+        payload = data if isinstance(data, dict) else data.model_dump()
+        return await build_chain().ainvoke(payload)
+    except Exception as exc:
+        raise HTTPException(503, "Translation unavailable. Check Groq configuration.") from exc
+
+
 add_routes(
     app,
-    chain,
-    path="/chain"
+    RunnableLambda(translate),
+    path="/chain",
+    input_type=Translation,
+    output_type=str,
+    config_keys=(),
 )
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app,host="127.0.0.1",port=8000)
 
-
+    uvicorn.run(app, host="127.0.0.1", port=8000)
