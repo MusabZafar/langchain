@@ -16,15 +16,20 @@ langchain-groq
 langchain-google-genai
 huggingface_hub
 langchain-huggingface
-huggingface_hub
 transformers
 sentence-transformers
 tiktoken
 
-# Vector Databases
+# Vector Databases & Hybrid Search
 chromadb
 langchain-chroma
 faiss-cpu
+pinecone
+langchain-pinecone
+pinecone-text
+nltk
+rank_bm25
+
 
 # Document Loaders & Web Scraping
 pypdf
@@ -49,7 +54,3 @@ numexpr
 python-dotenv
 ipykernel
 validators==0.28.1
-
-# huging face
-langchain-huggingface
-huggingface_hub

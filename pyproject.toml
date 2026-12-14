@@ -25,6 +25,7 @@ dependencies = [
     "langchain-huggingface>=1.3.0",
     "langchain-mcp-adapters>=0.3.2",
     "langchain-openai>=1.8.3",
+    "langchain-pinecone>=0.2.13",
     "langchain-tavily>=0.2.18",
     "langchain-text-splitters>=1.1.3",
     "langgraph>=1.2.24",
@@ -32,9 +33,12 @@ dependencies = [
     "langsmith>=0.16.0",
     "mcp>=1.30.0",
     "mysql-connector-python>=26.10.0",
+    "nltk>=3.10.4",
     "numexpr>=2.14.2",
     "openai>=3.57.0",
     "pandas>=3.1.2",
+    "pinecone>=7.3.0",
+    "pinecone-text>=0.11.0",
     "pymupdf>=2.2",
     "pypdf>=7.2.0",
     "python-dotenv>=1.2.4",
@@ -55,3 +59,8 @@ langchain = "langchain:main"
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv]
+override-dependencies = [
+    "mmh3>=5.0.0",
+]
