@@ -1,32 +1,34 @@
+"""Seed the bundled classroom example without overwriting existing grades."""
+
 import sqlite3
+from pathlib import Path
 
-## connect to sqlite
-connection = sqlite3.connect("student.db")
+DATABASE = Path(__file__).with_name("student.db")
+ROWS = [
+    ("Ahmed", "Data Science", "A", 90),
+    ("Fatima", "Data Science", "B", 100),
+    ("Zain", "Data Science", "A", 86),
+    ("Ayesha", "DEVOPS", "A", 50),
+    ("Bilal", "DEVOPS", "A", 35),
+]
 
-## create a cursor object to insert record, create table
-cursor = connection.cursor()
 
-## create the table
-table_info = """
-create table STUDENT(NAME VARCHAR(25),CLASS VARCHAR(25),
-SECTION VARCHAR(25),MARKS INT)
-"""
+def seed(path=DATABASE):
+    connection = sqlite3.connect(path)
+    try:
+        with connection:
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS STUDENT(NAME TEXT, CLASS TEXT, SECTION TEXT, MARKS INTEGER)"
+            )
+            for row in ROWS:
+                connection.execute(
+                    "INSERT INTO STUDENT SELECT ?, ?, ?, ? WHERE NOT EXISTS "
+                    "(SELECT 1 FROM STUDENT WHERE NAME=? AND CLASS=? AND SECTION=?)",
+                    (*row, *row[:3]),
+                )
+    finally:
+        connection.close()
 
-cursor.execute(table_info)
 
-## Insert some more records
-cursor.execute('''Insert Into STUDENT values('Ahmed','Data Science','A',90)''')
-cursor.execute('''Insert Into STUDENT values('Fatima','Data Science','B',100)''')
-cursor.execute('''Insert Into STUDENT values('Zain','Data Science','A',86)''')
-cursor.execute('''Insert Into STUDENT values('Ayesha','DEVOPS','A',50)''')
-cursor.execute('''Insert Into STUDENT values('Bilal','DEVOPS','A',35)''')
-
-## Display all the records
-print("The inserted records are")
-data = cursor.execute('''Select * from STUDENT''')
-for row in data:
-    print(row)
-
-## Commit your changes in the database
-connection.commit()
-connection.close()
+if __name__ == "__main__":
+    seed()
