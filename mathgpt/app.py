@@ -1,14 +1,14 @@
 import os
 import re
+
 import numexpr
 import streamlit as st
-from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_community.utilities import WikipediaAPIWrapper
 from langchain_core.tools import tool
 from langchain_groq import ChatGroq
 
-load_dotenv()
+from langchain_app import GROQ_LARGE, GROQ_MODEL
 
 # 1. Page Configuration
 st.set_page_config(
@@ -17,7 +17,7 @@ st.set_page_config(
     layout="centered",
 )
 st.title("🧮 Math & Reasoning Assistant")
-st.caption("Powered by Groq & LangChain")
+st.caption("Groq receives the chat history. Research queries can also go to Wikipedia.")
 
 # 2. Sidebar Settings (API Key, Model Selection, Chat Reset)
 with st.sidebar:
@@ -25,15 +25,14 @@ with st.sidebar:
     groq_api_key = st.text_input(
         label="Groq API Key",
         type="password",
-        value=os.getenv("GROQ_API_KEY", ""),
         help="Get a free API key from console.groq.com",
     )
     model_name = st.selectbox(
         "Select Groq Model",
         options=[
-            "openai/gpt-oss-120b",
-            "openai/gpt-oss-20b",
-            "qwen/qwen3.8-27b",
+            GROQ_LARGE,
+            GROQ_MODEL,
+            os.getenv("GROQ_QWEN_MODEL") or "qwen/qwen3.8-27b",
         ],
         index=0,
     )
@@ -46,8 +45,11 @@ with st.sidebar:
         ]
         st.rerun()
 
+groq_api_key = groq_api_key.strip() or os.getenv("GROQ_API_KEY")
 if not groq_api_key:
-    st.info("👈 Please enter your Groq API key in the sidebar (or set `GROQ_API_KEY` in `.env`) to continue.")
+    st.info(
+        "👈 Please enter your Groq API key in the sidebar (or set `GROQ_API_KEY` in `.env`) to continue."
+    )
     st.stop()
 
 
@@ -76,8 +78,7 @@ def wikipedia_search(query: str) -> str:
     return wiki_wrapper.run(query)
 
 
-# 4. Initialize LLM & Agent (Cached so it doesn't rebuild on every rerun)
-@st.cache_resource
+# 4. Initialize LLM & Agent
 def build_agent(api_key: str, model: str):
     llm = ChatGroq(model=model, groq_api_key=api_key, temperature=0)
     system_prompt = (
@@ -143,9 +144,7 @@ if user_prompt:
                 final_answer = result["messages"][-1].content
                 status.update(label="Solved!", state="complete", expanded=False)
                 st.markdown(final_answer)
-                st.session_state["messages"].append(
-                    {"role": "assistant", "content": final_answer}
-                )
-            except Exception as e:
+                st.session_state["messages"].append({"role": "assistant", "content": final_answer})
+            except Exception:
                 status.update(label="Error", state="error")
-                st.error(f"Something went wrong: {e}")
+                st.error("Check your model, API key and tool availability.")
