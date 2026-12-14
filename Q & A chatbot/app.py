@@ -1,18 +1,11 @@
 import os
+
 import streamlit as st
-from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_google_genai import ChatGoogleGenerativeAI
 
-load_dotenv()
-
-## LangSmith Tracking
-langchain_api_key = os.getenv("LANGCHAIN_API_KEY")
-if langchain_api_key:
-    os.environ["LANGCHAIN_API_KEY"] = langchain_api_key
-    os.environ["LANGCHAIN_TRACING_V2"] = "true"
-    os.environ["LANGCHAIN_PROJECT"] = "Q&A Chatbot with Google GenAI"
+from langchain_app import GEMINI_MODEL, GEMINI_PRO
 
 ## Prompt Template
 prompt = ChatPromptTemplate.from_messages(
@@ -23,10 +16,14 @@ prompt = ChatPromptTemplate.from_messages(
 )
 
 
-def generate_response(question: str, api_key: str, model_name: str, temperature: float, max_tokens: int) -> str:
+def generate_response(
+    question: str, api_key: str, model_name: str, temperature: float, max_tokens: int
+) -> str:
     resolved_api_key = api_key.strip() or os.getenv("GOOGLE_API_KEY", "")
     if not resolved_api_key:
-        raise ValueError("Please provide a Google GenAI API Key in the sidebar or set GOOGLE_API_KEY in your .env file.")
+        raise ValueError(
+            "Please provide a Google GenAI API Key in the sidebar or set GOOGLE_API_KEY in your .env file."
+        )
 
     llm = ChatGoogleGenerativeAI(
         model=model_name,
@@ -49,7 +46,7 @@ api_key = st.sidebar.text_input("Enter your Google GenAI API Key:", type="passwo
 ## Dropdown to select Gemini models
 selected_model = st.sidebar.selectbox(
     "Select a GenAI model",
-    ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"],
+    list(dict.fromkeys([GEMINI_MODEL, GEMINI_PRO])),
 )
 
 ## Adjust response parameters
@@ -60,13 +57,14 @@ max_tokens = st.sidebar.slider("Max Tokens", min_value=50, max_value=2048, value
 st.write("Go ahead and ask any question")
 user_input = st.text_input("You:")
 
-if user_input:
+if st.button("Ask") and user_input.strip():
     try:
         with st.spinner("Generating response..."):
-            response = generate_response(user_input, api_key, selected_model, temperature, max_tokens)
+            response = generate_response(
+                user_input, api_key, selected_model, temperature, max_tokens
+            )
         st.write(response)
-    except Exception as e:
-        st.error(f"Error: {e}")
+    except Exception:
+        st.error("Check the API key and Gemini model access.")
 else:
     st.info("Please provide a query.")
-    
