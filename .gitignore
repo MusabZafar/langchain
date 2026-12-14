@@ -8,11 +8,12 @@ wheels/
 
 # uv & Virtual environments
 .venv/
-uv.lock
+.venv*/
 
 # Environment variables & secrets
 .env
 .env.*
+!.env.example
 
 # LangGraph local runtime cache
 .langgraph_api/
@@ -24,3 +25,6 @@ uv.lock
 .vscode/
 .DS_Store
 Thumbs.db
+
+.pytest_cache/
+*.local.pdf
