@@ -1,41 +1,58 @@
 import asyncio
-import os
-from dotenv import load_dotenv
+import sys
+from pathlib import Path
+
+from langchain.agents import create_agent
 from langchain_groq import ChatGroq
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langchain.agents import create_agent
-load_dotenv()
+
+from langchain_app import GROQ_LARGE, required
+
+
+async def math_tools():
+    client = MultiServerMCPClient(
+        {
+            "math": {
+                "command": sys.executable,
+                "args": [str(Path(__file__).with_name("mathserver.py").resolve())],
+                "transport": "stdio",
+            }
+        }
+    )
+    return await client.get_tools()
+
+
+async def weather_tools():
+    client = MultiServerMCPClient(
+        {
+            "weather": {
+                "url": "http://127.0.0.1:8001/mcp",
+                "transport": "streamable_http",
+            }
+        }
+    )
+    return await asyncio.wait_for(client.get_tools(), timeout=8)
 
 
 async def main():
-    client = MultiServerMCPClient({
-        "math": {
-            "command": "python",
-            "args": ["mathserver.py"],  # Ensure weather.py is also running!
-            "transport": "stdio",
-        },
-        "weather": {
-            "url": "http://localhost:8000/mcp",  # Ensure server is running here
-            "transport": "streamable_http",
-        },
-    })
+    model = ChatGroq(model=GROQ_LARGE, api_key=required("GROQ_API_KEY"))
 
-    tools = await client.get_tools()
-    model = ChatGroq(model="openai/gpt-oss-120b")
-    agent = create_agent(
-        model,
-        tools,
-        system_prompt="You are a helpful assistant. Always answer concisely in plain text without LaTeX, backslashes, or markdown formatting.",
-    )
-    math_response = await agent.ainvoke(
-        {"messages": [{"role": "user", "content": "what's (3 + 5) x 12?"}]}
-    )
-    print("Math response:", math_response["messages"][-1].content)
+    async def ask(tools, question):
+        agent = create_agent(
+            model, tools, system_prompt="Use the provided tools and answer concisely."
+        )
+        result = await agent.ainvoke({"messages": [("user", question)]})
+        print(result["messages"][-1].content)
 
-    weather_response = await agent.ainvoke(
-        {"messages": [{"role": "user", "content": "what is the weather in Islamabad?"}]}
-    )
-    print("Weather response:", weather_response["messages"][-1].content)
+    await ask(await math_tools(), "What is (3 + 5) x 12?")
+    try:
+        weather = await weather_tools()
+    except Exception:
+        print("Skipping mock weather. Start MCPlangchain/weather.py on port 8001 to enable it.")
+        return
+    print("Mock weather example")
+    await ask(weather, "What is the simulated weather in Islamabad?")
+
 
 if __name__ == "__main__":
     asyncio.run(main())
