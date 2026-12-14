@@ -1,18 +1,2 @@
-langchain
-python-dotenv
-ipykernel
-langchain-community
-pymupdf
-arxiv<4.0.0
-langchain-text-splitters
-langchain-google-genai
-chromadb
-sentence-transformers
-langchain-huggingface
-faiss-cpu
-langchain-ollama
-beautifulsoup4
-langchain-classic
-langchain_groq
-fastapi
-uvicorn
+# From the repository root use uv sync --locked or pip install -r llmChatbot/requirements.txt
+-r ../requirements.txt

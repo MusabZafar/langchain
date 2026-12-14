@@ -1,7 +1,7 @@
 [project]
 name = "langchain-app"
 version = "0.1.0"
-description = "Add your description here"
+description = "LangChain and LangGraph examples, retrieval demos and local servers"
 readme = "README.md"
 authors = [
     { name = "MusabZafar", email = "musabzafar03@gmail.com" }
@@ -12,7 +12,7 @@ dependencies = [
     "bs4>=0.0.2",
     "chromadb>=1.5.9",
     "duckdb>=2.0.1",
-    "duckduckgo-search==5.3.1b1",
+    "ddgs",
     "faiss-cpu>=1.16.1",
     "groq>=1.7.0",
     "huggingface-hub>=2.5.0",
@@ -40,7 +40,21 @@ dependencies = [
     "openai>=3.57.0",
     "pandas>=3.1.2",
     "pinecone>=7.3.0",
-    "pinecone-text>=0.11.0",
+    "streamlit",
+    "langchain-classic",
+    "langchain-anthropic",
+    "langchain-ollama",
+    "langchain-astradb",
+    "fastapi",
+    "uvicorn",
+    "gradio>=6,<7",
+    "requests",
+    "urllib3>=2.2",
+    "beautifulsoup4",
+    "langchain-core",
+    "pytest",
+    "nbformat",
+    "httpx",
     "pymupdf>=2.2",
     "pypdf<7.0.0",
     "python-dotenv>=1.2.4",
@@ -54,16 +68,13 @@ dependencies = [
     "validators==0.28.1",
     "wikipedia>=1.4.0",
     "youtube-transcript-api>=1.2.6",
+    "langserve>=0.3.3",
+    "sse-starlette>=3.7.0",
 ]
 
 [project.scripts]
-langchain = "langchain:main"
+langchain = "langchain_app:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
-
-[tool.uv]
-override-dependencies = [
-    "mmh3>=5.0.0",
-]
