@@ -1,5 +1,5 @@
 {
-    "dependencies":["."],
+    "dependencies":[".."],
     "graphs":{
         "tool_agent":"./agent.py:tool_agent"
     },
