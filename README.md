@@ -1,6 +1,10 @@
-# LangChain examples
+# Learning LangChain through small projects
 
-A Python 3.13 collection of independent chat, retrieval, agent and tool examples. Start with the fictional library budget PDF or the SQLite classroom database. Each demo can run separately.
+This repository brings together small Python projects for exploring LangChain and LangGraph. You can chat with a local model, ask questions about a PDF, query a classroom database, or build an agent that uses tools. Each example runs on its own, so you can pick the one that interests you and start there.
+
+If you're new here, try the Q&A chatbot first. Then explore the PDF and SQL demos using the included fictional library budget and classroom data. The notebooks go further into conversation memory, retrieval, graph workflows and multi-agent systems.
+
+The examples use Python 3.13. Some run with local models through Ollama, while others need an API key for a hosted provider.
 
 ## Set up the environment
 
@@ -14,21 +18,33 @@ uv run langchain
 uv run python -m pytest -q
 ```
 
-The `langchain` command lists launch commands. The tests use fake credentials and local services. Select the project's `.venv` as your notebook kernel. The root `pyproject.toml` and `uv.lock` define the tested environment. The requirements files support pip users, with the coding UI also usable on its own.
+Run `uv run langchain` whenever you need a reminder of how to launch the examples. If you're working in a notebook, select the project's `.venv` as your kernel.
 
-To use remote providers, set only the variables for your demo. Preserve an existing configuration.
+The root `pyproject.toml` and `uv.lock` define the tested environment. Requirements files are also included for pip users, and the coding assistant has its own setup. The automated tests use fake credentials and local services, so you can run them before connecting a provider account.
+
+When you're ready to connect a provider, copy the example environment file with the command below. It keeps an existing `.env` in place. Open that file and fill in the variables needed by the demo you want to run.
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-The desktop apps are local educational examples. Keep them on loopback. A server key can still pay for requests made through a shared UI. Use synthetic data, do not paste secrets into notebooks and clear notebook outputs before committing. Revoke any previously committed keys in the provider consoles. Changing a file does not invalidate a key or remove it from Git history.
+These are learning projects intended to run on your own machine. Keep the apps on loopback, since anyone using a shared UI could make requests billed to your API key. Use sample data while experimenting, keep secrets out of notebooks and clear notebook outputs before committing. If a key has already been committed, revoke it in the provider console. Editing the file alone leaves the old key in Git history.
 
-**Data handling.** LangSmith tracing is off by default. Setting `LANGSMITH_TRACING=true` with `LANGSMITH_API_KEY` opts into remote traces, which may contain model inputs, outputs and tool data. Hosted models receive the submitted context. Search tools send queries to outside services. Local models may require initial model downloads. Remote API usage and hosted database operations may incur fees.
+### Where your data goes
+
+Hosted models receive the context you submit, including any document passages a demo retrieves. Search tools send queries to their search services. Local models may need an initial download, and remote APIs or hosted databases may charge for usage.
+
+LangSmith tracing is off by default. If you enable it with `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY`, traces may include model inputs, outputs and tool data.
 
 ## Run a demo
 
-Use `uv run streamlit run "path/to/app.py"` with any path in the table. Use one at a time or assign separate Streamlit ports.
+Choose a Streamlit app from the table and replace `path/to/app.py` in the command below with its path. Keep the quotes around paths that contain spaces.
+
+```powershell
+uv run streamlit run "path/to/app.py"
+```
+
+For example, `uv run streamlit run "Q & A chatbot/app.py"` opens the Gemini chatbot. Run one app at a time, or give each app a different Streamlit port. The table includes a first question or check to help you see whether each demo is working.
 
 | Path | Setup and first check |
 |---|---|
@@ -55,7 +71,9 @@ $body = @{ input = @{ language = 'French'; text = 'Hello' } } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/chain/invoke -ContentType application/json -Body $body
 ```
 
-## Database boundaries
+## Working with the database examples
+
+Start with the included SQLite classroom data if you want to try database Q&A. The MySQL and Neo4j examples need a little more setup. Their account permissions are part of how the examples limit database access, so follow the requirements below before connecting them.
 
 - **SQLite** opens the included file in read-only mode. Run `uv run python "Chat SQL/sqlite.py"` to seed missing example rows. Repeating it preserves existing grades.
 - **MySQL** requires an isolated account with direct SELECT grants limited to one approved table or view. The app rejects roles and extra privileges, sets a read-only session with a query timeout and accepts only simple table names. The model chooses a row lookup or aggregate, an optional filter and ordering. SQLAlchemy constructs the query from reflected columns and bound values. The model can see the table name, column names and up to 25 returned rows. Do not expose this form to untrusted users.
@@ -63,7 +81,7 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/chain/invoke -ContentT
 
 ## Notebook guide
 
-Run cells from the top in a fresh kernel. Model settings are read when `langchain_app` loads. Restart after changing them. Check your account's model access before running a full notebook.
+Pick a topic below and run its notebook from the first cell in a fresh kernel. Model settings are read when `langchain_app` loads, so restart the kernel after changing them. For hosted examples, check that your account has access to the selected model before running the whole notebook.
 
 | Folder | Topics and services |
 |---|---|
@@ -80,4 +98,12 @@ Run cells from the top in a fresh kernel. Model settings are read when `langchai
 
 ## Checks before sharing
 
-Run `uv lock --check`, `uv pip check` and `uv run python -m pytest -q`. Tests validate notebook structure, startup, data isolation, a read-only database, a mocked LangServe request and local MCP math. Hosted inference, third-party accounts, retrieval quality, live database privileges and model availability require separate integration checks.
+If you've changed an example and want to share it, run these checks from the repository root.
+
+```powershell
+uv lock --check
+uv pip check
+uv run python -m pytest -q
+```
+
+The tests cover notebook structure, app startup, data isolation, read-only database access, a mocked LangServe request and local MCP math. You'll still need to try the relevant live integration to check hosted inference, account access, retrieval quality, live database privileges and model availability.
