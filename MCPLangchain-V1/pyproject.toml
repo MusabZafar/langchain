@@ -1,0 +1,21 @@
+[project]
+name = "mcplangchain-v1"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "MusabZafar", email = "musabzafar03@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "langchain-groq>=1.2.1",
+    "langchain-mcp-adapters>=0.3.2",
+    "mcp>=1.30.0",
+]
+
+[project.scripts]
+mcplangchain-v1 = "mcplangchain_v1:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
